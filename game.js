@@ -264,7 +264,7 @@
     }
     return c;
   }
-  var EMOJI = [[/ros[ea]|rose/, "🌹"], [/tiktok/, "🎵"], [/do(ugh)?nut|rosquinha/, "🍩"], [/finger heart|cora[cç][aã]o com os dedos/, "🫰"], [/hand heart/, "🫶"],
+  var EMOJI = [[/ros[ea]|rose/, "🌹"], [/tiktok/, "🎵"], [/do(ugh)?nut|rosquinha/, "🍩"], [/finger heart|cora[cç][aã]o com os dedos/, "🫰"], [/hand heart|m[aã]os de cora/, "🫶"], [/money gun|pistola de dinheiro/, "💸"], [/confet/, "🎉"], [/gal[aá]x/, "🌌"], [/le[aã]o|lion/, "🦁"], [/corgi/, "🐶"],
     [/heart|cora[cç]/, "❤️"], [/perfum/, "🌸"], [/cap|bon[eé]/, "🧢"], [/glasses|[oó]culos/, "😎"], [/ice cream|sorvete/, "🍦"], [/gg/, "🎮"], [/lion|le[aã]o/, "🦁"],
     [/universe|universo|galax|gal[aá]xia/, "🌌"], [/rocket|foguete/, "🚀"], [/plane|avi[aã]o|jet/, "✈️"], [/car|carro/, "🏎️"], [/crown|coroa/, "👑"], [/diamond|diamante/, "💎"],
     [/money|dinheiro/, "💸"], [/corgi|dog|cachorr/, "🐶"], [/panda/, "🐼"], [/cake|bolo/, "🎂"], [/star|estrela/, "⭐"], [/fire|fogo/, "🔥"], [/balloon|bal[aã]o/, "🎈"], [/kiss|beijo/, "💋"], [/coffee|caf[eé]/, "☕"]];
@@ -590,7 +590,7 @@
     { nickname: "Gabriel Mendes", uniqueId: "gabriel.mendes", profilePictureUrl: "https://randomuser.me/api/portraits/men/83.jpg" },
     { nickname: "Thiago Alves", uniqueId: "thiago_alves", profilePictureUrl: "https://randomuser.me/api/portraits/men/11.jpg" }
   ];
-  var G_ROSE = ["Rosa", 1, 5655], G_V3 = [["Donut", 30], ["Perfume", 30], ["Óculos", 50]], G_V2 = [["Hand Hearts", 100], ["Corgi", 299], ["Chapéu e Bigode", 199]], G_V1 = [["Galáxia", 1000], ["Leão", 29999], ["Foguete", 500], ["Avião", 6000]];
+  var G_ROSE = ["Rosa", 1, 5655], G_V3 = [["Donut", 30], ["Chapéu e Bigode", 99]], G_V2 = [["Mãos de Coração", 100], ["Confete", 100], ["Corgi", 299]], G_V1 = [["Pistola de Dinheiro", 500], ["Galáxia", 1000], ["Leão", 29999]];
   function botGift(who, kind) {
     var b = Object.assign({}, who || pick(BOTS)), r = Math.random(), g;
     if (!kind) kind = r < .62 ? "rose" : r < .82 ? "v3" : r < .95 ? "v2" : "v1";
