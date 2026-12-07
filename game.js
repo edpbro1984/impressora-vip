@@ -77,6 +77,7 @@
   function sFeedIn() { if (!ok()) return; var t = AC.currentTime; noise(t, .4, .12, "bandpass", 900, 1800, 2, .05); }
   function sFeed() { if (!ok()) return; var t = AC.currentTime; noise(t, .65, .16, "bandpass", 500, 2400, 2, .05); tone("sawtooth", 110, t, .05, .035, .35, .2, null, 240); }
   // --- máquina ---
+  function sShred(sec) { if (!ok()) return; var t = AC.currentTime; noise(t, sec, .17, "bandpass", 1800, 900, 1.5, .06); tone("sawtooth", 72, t, .06, .05, sec - .1, .25, null, 64); for (var k = 0; k < sec * 9; k++) noise(t + k / 9 + Math.random() * .05, .05, .07, "highpass", 3200, 0, 1); }
   function sDrop() { if (!ok()) return; var t = AC.currentTime; noise(t, .18, .2, "lowpass", 1400, 300, 1); tone("sine", 160, t, .004, .2, 0, .15, null, 70); }
   function sFold() {
     if (!ok()) return; var t = AC.currentTime;
@@ -421,7 +422,37 @@
     [envEl, pnTop, pnBot, sealEl, vipEl, ringEl, armS, armV].forEach(function (el) { if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); }); });
     envEl.style.visibility = "hidden"; envEl.style.zIndex = ""; vipEl.classList.remove("on");
   }
+  // --- triturador: cartas de demonstração (sem ninguém mandando presente) ---
+  var shEl = $("shred"), shPaper = $("shPaper"), shStrips = $("shStrips"), SH_N = 16;
+  (function () { for (var i = 0; i < SH_N; i++) { var c = document.createElement("canvas"); c.width = Math.ceil(CW / SH_N); c.height = CH; c.style.left = (i * CW / SH_N) + "px"; c.style.width = (CW / SH_N - 2) + "px"; shStrips.appendChild(c); } })();
+  async function shredRun(it, card) {
+    var S = speed(), strips = shStrips.children, i;
+    shPaper.getContext("2d").clearRect(0, 0, CW, CH); shPaper.getContext("2d").drawImage(card, 0, 0);
+    for (i = 0; i < strips.length; i++) { var sx = strips[i].getContext("2d"), w = CW / SH_N; sx.clearRect(0, 0, w + 2, CH); sx.drawImage(card, i * w, 0, w, CH, 0, 0, w, CH); if (strips[i].getAnimations) strips[i].getAnimations().forEach(function (a) { a.cancel(); }); strips[i].style.opacity = 1; }
+    [shEl, shPaper, shStrips].forEach(function (el) { if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); }); });
+    shEl.style.visibility = "visible";
+    await anim(shEl, [{ transform: "translateY(60px)", opacity: 0 }, { transform: "translateY(0)", opacity: 1 }], 260 / S, "cubic-bezier(.3,1.3,.5,1)");
+    await anim(shPaper, [{ transform: "translateY(-120px)" }, { transform: "translateY(0)" }], 380 / S, "cubic-bezier(.3,0,.3,1)");
+    shEl.classList.add("run"); var dur = 1500 / S; sShred(dur / 1000);
+    shEl.animate([{ transform: "translate(0,0)" }, { transform: "translate(-2px,1px)" }, { transform: "translate(2px,-1px)" }, { transform: "translate(0,0)" }], { duration: 90, iterations: Math.ceil(dur / 90) });
+    var pa = anim(shPaper, [{ transform: "translateY(0)" }, { transform: "translateY(" + (CH + 70) + "px)" }], dur, "linear");
+    var sa = anim(shStrips, [{ transform: "translateY(" + (-CH - 10) + "px)" }, { transform: "translateY(0)" }], dur, "linear");
+    for (i = 0; i < strips.length; i++) strips[i].animate([{ transform: "translateX(0) rotate(0)" }, { transform: "translateX(" + ((Math.random() - .5) * 10) + "px) rotate(" + ((Math.random() - .5) * 4) + "deg)" }], { duration: dur, fill: "forwards", easing: "ease-in" });
+    await Promise.all([pa, sa]);
+    shEl.classList.remove("run");
+    var falls = [];
+    for (i = 0; i < strips.length; i++) falls.push(anim(strips[i], [{ transform: "translate(0,0) rotate(0)", opacity: 1 }, { transform: "translate(" + ((Math.random() - .5) * 60) + "px," + (380 + Math.random() * 200) + "px) rotate(" + ((Math.random() - .5) * 40) + "deg)", opacity: 0 }], (520 + Math.random() * 300) / S, "cubic-bezier(.5,0,.9,.6)"));
+    await Promise.all(falls);
+    await anim(shEl, [{ opacity: 1 }, { opacity: 0 }], 220 / S);
+    [shEl, shPaper, shStrips].forEach(function (el) { if (el.getAnimations) el.getAnimations().forEach(function (a) { a.cancel(); }); });
+    shEl.style.visibility = "hidden";
+  }
   async function machineRun(it, card) {
+    if (it.demo) {
+      M.busy = true;
+      try { await shredRun(it, card); } catch (e) { console.warn("Erro no triturador", e); shEl.style.visibility = "hidden"; }
+      M.busy = false; pump(); return;
+    }
     M.busy = true;
     try {
       var S = speed(), L = it.lvl;

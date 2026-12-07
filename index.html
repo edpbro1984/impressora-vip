@@ -92,6 +92,21 @@
   .welcome .wav img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .welcome .wtx { font: 800 30px/1.1 var(--baloo); color: #fff; white-space: nowrap; overflow: hidden; }
   .welcome .wtx b { display: block; font-size: 40px; color: #ffe27a; max-width: 760px; overflow: hidden; text-overflow: ellipsis; }
+  /* ---------- triturador (cartas de demonstração) ---------- */
+  #shred { position: absolute; left: 250px; top: 1040px; width: 580px; height: 640px; z-index: 3; visibility: hidden; pointer-events: none; }
+  #shred .sh-in { position: absolute; left: 30px; top: -640px; width: 520px; height: 660px; overflow: hidden; }
+  #shred .sh-in canvas { position: absolute; left: 0; bottom: 0; width: 520px; height: 600px; box-shadow: 0 10px 30px rgba(0,0,0,.5); }
+  #shred .sh-out { position: absolute; left: 30px; top: 60px; width: 520px; height: 640px; overflow: hidden; }
+  #shred .sh-strips { position: absolute; left: 0; top: 0; width: 520px; height: 600px; }
+  #shred .sh-strips canvas { position: absolute; top: 0; height: 600px; }
+  #shred .sh-mouth { position: absolute; left: 0; top: 10px; width: 580px; height: 54px; border-radius: 14px; background: linear-gradient(#5b6069, #2b2e34 55%, #15171a); box-shadow: 0 8px 18px rgba(0,0,0,.6), inset 0 2px 0 rgba(255,255,255,.25); }
+  #shred .sh-mouth i { position: absolute; left: 22px; right: 22px; top: 22px; height: 12px; border-radius: 6px; background: #050506; box-shadow: inset 0 3px 6px #000;
+    background-image: repeating-linear-gradient(90deg, #050506 0 14px, #3a3d44 14px 18px); }
+  #shred .sh-body { position: absolute; left: 40px; top: -26px; width: 500px; height: 40px; border-radius: 12px 12px 0 0; background: linear-gradient(#e2473a, #8f1d15); display: flex; align-items: center; justify-content: center; gap: 14px;
+    font: 800 22px/1 var(--baloo); letter-spacing: .18em; color: #ffe9d6; text-shadow: 0 2px 0 rgba(0,0,0,.45); box-shadow: inset 0 2px 0 rgba(255,255,255,.3); }
+  #shred .sh-led { width: 12px; height: 12px; border-radius: 50%; background: #3cff6a; box-shadow: 0 0 10px #3cff6a; }
+  #shred.run .sh-led { background: #ffb02e; box-shadow: 0 0 12px #ffb02e; animation: shblink .25s steps(2) infinite; }
+  @keyframes shblink { 50% { opacity: .35; } }
   /* ---------- legend & ranking ---------- */
   .out { text-shadow: 0 3px 0 #000, 0 0 6px rgba(0,0,0,.95), 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000, 2px 2px 0 #000, -2px 2px 0 #000; }
   .legend { position: absolute; top: 1112px; right: 38px; z-index: 6; font: 800 22px/1.15 var(--baloo); color: #fff; text-align: right; transform-origin: right top;
@@ -185,6 +200,13 @@
         <div class="seal" id="seal">♥</div>
         <div class="vip" id="vip"></div>
         <div class="ring" id="ring"></div>
+      </div>
+
+      <div id="shred">
+        <div class="sh-in"><canvas id="shPaper" width="520" height="600"></canvas></div>
+        <div class="sh-out"><div class="sh-strips" id="shStrips"></div></div>
+        <div class="sh-body"><span class="sh-led"></span><b>TRITURADOR</b><span class="sh-led"></span></div>
+        <div class="sh-mouth"><i></i></div>
       </div>
 
       <div class="arm" id="armS" style="left:490px"><i></i><u>✉</u></div>
