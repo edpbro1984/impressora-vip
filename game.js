@@ -593,7 +593,7 @@
   function demoCard() { lastDemo = performance.now(); sDemo(); enqueue({ uid: "", nick: "", pic: "", gifts: [{ name: "Rosa", emoji: "🌹", count: 1 }], coins: 0, tierCoins: 0, lvl: 0, demo: true }); }
   setInterval(function () {
     var now = performance.now();
-    if ($("demoOn").checked && !bots.on && now - lastReal > 20000 && now - lastDemo > 15000 && !Q.length && !P.busy && !M.busy) demoCard();
+    if (started && $("demoOn").checked && !bots.on && now - lastReal > 20000 && now - lastDemo > 15000 && !Q.length && !P.busy && !M.busy) demoCard();
   }, 1000);
   function handle(msg) {
     var d = msg.data || {};
@@ -834,6 +834,14 @@
   $("justTest").addEventListener("click", function () { audioInit(); closeEntry(); setBots(true); });
   $("useTf").addEventListener("click", function () { audioInit(); closeEntry(); togglePanel(true); setTimeout(function () { $("tfSec").scrollIntoView({ block: "start" }); }, 320); });
   $("reopenEntry").addEventListener("click", openEntry);
+  $("exitBtn").addEventListener("click", function () {
+    if (!confirm("Sair do jogo? A live será desconectada.")) return;
+    eu.want = false; if (eu.ws) { eu.ws.onclose = null; try { eu.ws.close(); } catch (e) {} eu.ws = null; } eu.on = false; euPanel(false, "Não conectado");
+    wantConn = false; clearTimeout(reTimer); if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} ws = null; } setStatus(false, "Desconectado");
+    setBots(false);
+    try { if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen(); else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen(); } catch (e) {}
+    started = false; toast(""); updateDot(); openEntry(); entryStatus("Você saiu do jogo.", "ok"); $("euGo").disabled = false;
+  });
 
   // início
   setStatus(false, "Desconectado");

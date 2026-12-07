@@ -221,6 +221,7 @@
   <h3>Live (Euler Stream)</h3>
   <div class="status" id="euStatus"><i></i><span id="euStatusText">Não conectado</span></div>
   <button class="btn" id="reopenEntry" type="button" style="width:100%">Trocar conta / reconectar</button>
+  <button class="btn" id="exitBtn" type="button" style="width:100%;margin-top:8px;background:#b3261e;color:#fff;border:1px solid #e0574f">🚪 Sair do jogo</button>
 
   <h3 id="tfSec">TikFinity</h3>
   <div class="status" id="status"><i></i><span id="statusText">Desconectado</span></div>
@@ -296,7 +297,8 @@
 
 <script src="game.js"></script>
 <script>(function(){var wl=null;function lock(){if(!("wakeLock" in navigator)||document.visibilityState!=="visible"||wl)return;navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null;});}).catch(function(){});}
-document.addEventListener("visibilitychange",lock);["click","touchstart","keydown"].forEach(function(e){document.addEventListener(e,lock,{passive:true});});window.addEventListener("load",lock);setInterval(lock,20000);lock();})();</script>
+var vid=document.createElement("video");vid.src="awake.mp4";vid.muted=true;vid.loop=true;vid.setAttribute("playsinline","");vid.setAttribute("muted","");vid.style.cssText="position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(vid);});function vplay(){if(document.visibilityState==="visible"&&vid.paused){var p=vid.play();if(p&&p.catch)p.catch(function(){});}}
+document.addEventListener("visibilitychange",function(){lock();vplay();});["click","touchstart","keydown"].forEach(function(e){document.addEventListener(e,vplay,{passive:true});});setInterval(vplay,20000);["click","touchstart","keydown"].forEach(function(e){document.addEventListener(e,lock,{passive:true});});window.addEventListener("load",lock);setInterval(lock,20000);lock();})();</script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();});var hadC=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadC&&!rl){rl=true;location.reload();}}); }); }</script>
 </body>
 </html>
