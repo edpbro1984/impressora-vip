@@ -295,6 +295,8 @@
 </div>
 
 <script src="game.js"></script>
+<script>(function(){var wl=null;function lock(){if(!("wakeLock" in navigator)||document.visibilityState!=="visible"||wl)return;navigator.wakeLock.request("screen").then(function(l){wl=l;l.addEventListener("release",function(){wl=null;});}).catch(function(){});}
+document.addEventListener("visibilitychange",lock);["click","touchstart","keydown"].forEach(function(e){document.addEventListener(e,lock,{passive:true});});window.addEventListener("load",lock);setInterval(lock,20000);lock();})();</script>
 <script>if ("serviceWorker" in navigator) { window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(function(r){r.update();});var hadC=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener("controllerchange",function(){if(hadC&&!rl){rl=true;location.reload();}}); }); }</script>
 </body>
 </html>
