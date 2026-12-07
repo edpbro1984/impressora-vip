@@ -543,6 +543,7 @@
     var it = { uid: String(d.uniqueId || d.nickname || "").replace(/^@/, ""), nick: String(d.nickname || d.uniqueId || "alguém"), pic: d.profilePictureUrl || "",
       gifts: [{ name: name, emoji: isRose ? "🌹" : giftEmoji(name, dia), count: n }], coins: coins, tierCoins: tierCoins, lvl: lvlFor(tierCoins), demo: false };
     addRank(it.uid, it.nick, it.pic, coins);
+    if (!isBot) regAdd(name, it.gifts[0].emoji, n, coins);
     logEvent(isBot ? "BOT" : "JOGO", "cartão", "@" + it.uid + " " + name + " x" + n + " = " + coins + " moedas → " + (it.lvl ? "VIP " + (4 - it.lvl) : "lacrada"));
     enqueue(it);
   }
@@ -572,6 +573,23 @@
     logEvent(isBot ? "BOT" : "JOGO", "seguiu", "@" + uid + " → cartão simples");
     enqueue({ uid: uid, nick: String(d.nickname || uid), pic: d.profilePictureUrl || "", gifts: [{ name: "Seguiu", emoji: "💖", count: 1 }], coins: 0, tierCoins: 0, lvl: 0, demo: false, follow: true });
   }
+
+  // ---- registro de presentes (só reais, salvo no aparelho) ----
+  var REG = {}; try { REG = JSON.parse(localStorage.getItem("ivReg") || "{}") || {}; } catch (e) { REG = {}; }
+  var regT = 0;
+  function regAdd(name, emoji, n, coins) {
+    var r = REG[name] || (REG[name] = { e: emoji, q: 0, c: 0 }); r.q += n; r.c += coins; r.e = emoji || r.e;
+    if (!regT) regT = setTimeout(function () { regT = 0; try { localStorage.setItem("ivReg", JSON.stringify(REG)); } catch (e) {} renderReg(); }, 800);
+  }
+  function renderReg() {
+    var rows = Object.keys(REG).map(function (k) { return [k, REG[k]]; }).sort(function (a, b) { return b[1].c - a[1].c || b[1].q - a[1].q; });
+    var tq = 0, tc = 0, h = "";
+    rows.forEach(function (r) { tq += r[1].q; tc += r[1].c; h += "<tr><td>" + (r[1].e || "🎁") + " " + String(r[0]).replace(/[<>&]/g, "") + "</td><td style='text-align:right'>" + r[1].q.toLocaleString("pt-BR") + "</td><td style='text-align:right'>" + r[1].c.toLocaleString("pt-BR") + "</td></tr>"; });
+    $("gReg").querySelector("tbody").innerHTML = h || "<tr><td colspan='3'>Nenhum presente ainda</td></tr>";
+    $("gTot").textContent = "Total: " + tq.toLocaleString("pt-BR") + " presentes · " + tc.toLocaleString("pt-BR") + " moedas";
+  }
+  renderReg();
+  $("resetReg").addEventListener("click", function () { if (!confirm("Zerar o registro de presentes?")) return; REG = {}; try { localStorage.removeItem("ivReg"); } catch (e) {} renderReg(); });
   function demoCard() { lastDemo = performance.now(); sDemo(); enqueue({ uid: "", nick: "", pic: "", gifts: [{ name: "Rosa", emoji: "🌹", count: 1 }], coins: 0, tierCoins: 0, lvl: 0, demo: true }); }
   setInterval(function () {
     var now = performance.now();
