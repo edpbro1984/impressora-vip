@@ -249,8 +249,7 @@
     x.fillText(nm, cx, ny);
     // presente
     x.fillStyle = L === 3 ? "#8e1328" : "#6b4b2e";
-    if (demo || it.follow) { var gl = fitFont(x, demo ? "Mande uma Rosa 🌹" : "seguiu você 💖", "700", 36, 22, F_B, 430); x.fillText(gl, cx, ny + 58); }
-    else ny -= 34;
+    var gl = fitFont(x, demo ? "Mande uma Rosa 🌹" : it.follow ? "seguiu você 💖" : giftLine(it), "700", 36, 22, F_B, 430); x.fillText(gl, cx, ny + 58);
     // obrigado
     var og = x.createLinearGradient(0, ny + 100, 0, ny + 160);
     if (L >= 2) { og.addColorStop(0, "#c8901f"); og.addColorStop(1, "#8a5a0a"); } else { og.addColorStop(0, "#d0304e"); og.addColorStop(1, "#9c1430"); }
