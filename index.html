@@ -84,6 +84,14 @@
   @keyframes glow { to { opacity: 1; transform: scale(1.15); } }
   .ring { position: absolute; left: 410px; top: 285px; width: 60px; height: 60px; margin: -30px; border-radius: 50%; border: 10px solid #ffd24a; opacity: 0; z-index: 7; }
 
+  .welcome { position: absolute; top: 318px; left: 50%; z-index: 7; display: flex; align-items: center; gap: 16px; max-width: 900px; padding: 0 10px;
+    transform: translate(-50%, -30px) scale(.9); opacity: 0; transition: transform .35s cubic-bezier(.2,1.4,.4,1), opacity .3s; pointer-events: none; }
+  .welcome.on { transform: translate(-50%, 0) scale(1); opacity: 1; }
+  .welcome .wav { width: 96px; height: 96px; flex: 0 0 96px; border-radius: 50%; overflow: hidden; border: 5px solid #ffe27a; background: #c2183c;
+    display: grid; place-items: center; font: 800 46px/1 var(--baloo); color: #fff; box-shadow: 0 0 18px rgba(255,226,122,.55); }
+  .welcome .wav img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .welcome .wtx { font: 800 30px/1.1 var(--baloo); color: #fff; white-space: nowrap; overflow: hidden; }
+  .welcome .wtx b { display: block; font-size: 40px; color: #ffe27a; max-width: 760px; overflow: hidden; text-overflow: ellipsis; }
   /* ---------- legend & ranking ---------- */
   .out { text-shadow: 0 3px 0 #000, 0 0 6px rgba(0,0,0,.95), 2px 0 0 #000, -2px 0 0 #000, 0 -2px 0 #000, 2px 2px 0 #000, -2px 2px 0 #000; }
   .legend { position: absolute; top: 1112px; right: 6px; z-index: 6; font: 800 22px/1.15 var(--baloo); color: #fff; text-align: right; transform-origin: right top;
@@ -183,6 +191,7 @@
       <div class="arm arm--v" id="armV" style="left:626px"><i></i><u>VIP</u></div>
       <div class="hdr" id="hdr"><span class="lamp"></span><b>CORREIO VIP</b><span class="lamp"></span></div>
 
+      <div class="welcome out" id="welcome"><div class="wav" id="wAv"></div><div class="wtx"><span>Bem-vindo(a)!</span><b id="wNm"></b></div></div>
       <div class="rank out" id="rank">
         <h4>🏆 Top doadores</h4>
         <div class="empty" id="rkEmpty">Seja o primeiro! 🌹</div>
@@ -229,6 +238,8 @@
   <div class="row" style="margin-top:10px">
     <button class="btn btn--ghost" type="button" data-test="5">5 · Combo Rosa x10</button>
     <button class="btn btn--ghost" type="button" data-test="6">6 · Enxurrada (15)</button>
+    <button class="btn btn--ghost" type="button" data-test="7">7 · Alguém entrou</button>
+    <button class="btn btn--ghost" type="button" data-test="8">8 · Alguém seguiu</button>
     <button class="btn btn--ghost" type="button" data-test="0">0 · Cartão demo</button>
     <button class="btn btn--ghost" type="button" id="clearQ">Limpar fila</button>
   </div>

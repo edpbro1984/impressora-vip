@@ -222,7 +222,7 @@
     }
     // cabeçalho
     x.textAlign = "center"; x.textBaseline = "middle";
-    if (L === 0) { x.fillStyle = "#a38b68"; x.font = "600 22px " + F_B; x.fillText(demo ? "✦ IMPRESSORA VIP ✦" : "carta de agradecimento", CW / 2, 50); }
+    if (L === 0) { x.fillStyle = "#a38b68"; x.font = "600 22px " + F_B; x.fillText(demo ? "✦ IMPRESSORA VIP ✦" : it.follow ? "novo seguidor" : "carta de agradecimento", CW / 2, 50); }
     else { x.fillStyle = L === 3 ? "#ffe27a" : L === 2 ? "#a8761a" : "#6f7884"; x.font = "800 26px " + F_B; x.fillText("✦  CARTA VIP " + (4 - L) + "  ✦", CW / 2, L === 3 ? 69 : 56); }
     // avatar
     var cx = CW / 2, cy = L === 3 ? 205 : 178, r = L === 3 ? 84 : 88;
@@ -249,11 +249,11 @@
     x.fillText(nm, cx, ny);
     // presente
     x.fillStyle = L === 3 ? "#8e1328" : "#6b4b2e";
-    var gl = fitFont(x, demo ? "Mande uma Rosa 🌹" : giftLine(it), "700", 36, 22, F_B, 430); x.fillText(gl, cx, ny + 58);
+    var gl = fitFont(x, demo ? "Mande uma Rosa 🌹" : it.follow ? "seguiu você 💖" : giftLine(it), "700", 36, 22, F_B, 430); x.fillText(gl, cx, ny + 58);
     // obrigado
     var og = x.createLinearGradient(0, ny + 100, 0, ny + 160);
     if (L >= 2) { og.addColorStop(0, "#c8901f"); og.addColorStop(1, "#8a5a0a"); } else { og.addColorStop(0, "#d0304e"); og.addColorStop(1, "#9c1430"); }
-    x.fillStyle = og; x.font = "700 " + (demo ? 46 : 66) + "px " + F_S; x.fillText(demo ? "e ganhe seu cartão!" : "obrigado!", cx, ny + 128);
+    x.fillStyle = og; x.font = "700 " + (demo ? 46 : it.follow ? 52 : 66) + "px " + F_S; x.fillText(demo ? "e ganhe seu cartão!" : it.follow ? "obrigado por seguir!" : "obrigado!", cx, ny + 128);
     // linha siga / @
     if (!demo && it.uid) {
       if (L > 0) {
@@ -546,6 +546,32 @@
     logEvent(isBot ? "BOT" : "JOGO", "cartão", "@" + it.uid + " " + name + " x" + n + " = " + coins + " moedas → " + (it.lvl ? "VIP " + (4 - it.lvl) : "lacrada"));
     enqueue(it);
   }
+
+  // ---- boas-vindas e seguidores ----
+  var WQ = [], wBusy = false, wSeen = new Map(), fSeen = new Set();
+  function onJoin(d) {
+    var uid = String(d.uniqueId || d.nickname || "").replace(/^@/, ""); if (!uid) return;
+    var now = Date.now(), t = wSeen.get(uid); if (t && now - t < 600000) return; wSeen.set(uid, now);
+    if (wSeen.size > 800) { var k = wSeen.keys(); for (var i = 0; i < 200; i++) wSeen.delete(k.next().value); }
+    WQ.push({ uid: uid, nick: String(d.nickname || uid), pic: d.profilePictureUrl || "" }); if (WQ.length > 5) WQ.shift();
+    if (!wBusy) wNext();
+  }
+  function wNext() {
+    var w = WQ.shift(), el = $("welcome"); if (!w) { wBusy = false; return; } wBusy = true;
+    var av = $("wAv"); av.textContent = ""; var ini = (Array.from(w.nick)[0] || "?").toUpperCase();
+    if (w.pic) { var im = new Image(); im.referrerPolicy = "no-referrer"; im.alt = ""; im.onerror = function () { av.textContent = ini; }; im.src = w.pic; av.appendChild(im); } else av.textContent = ini;
+    $("wNm").textContent = "@" + w.uid + (w.nick && w.nick !== w.uid ? " · " + w.nick : "");
+    el.classList.add("on");
+    var hold = WQ.length > 2 ? 1300 : 2600;
+    setTimeout(function () { el.classList.remove("on"); setTimeout(wNext, 380); }, hold);
+  }
+  function onFollow(d, isBot) {
+    var uid = String(d.uniqueId || d.nickname || "").replace(/^@/, ""); if (!uid || fSeen.has(uid)) return; fSeen.add(uid);
+    if (fSeen.size > 2000) fSeen.clear();
+    lastReal = performance.now();
+    logEvent(isBot ? "BOT" : "JOGO", "seguiu", "@" + uid + " → cartão simples");
+    enqueue({ uid: uid, nick: String(d.nickname || uid), pic: d.profilePictureUrl || "", gifts: [{ name: "Seguiu", emoji: "💖", count: 1 }], coins: 0, tierCoins: 0, lvl: 0, demo: false, follow: true });
+  }
   function demoCard() { lastDemo = performance.now(); sDemo(); enqueue({ uid: "", nick: "", pic: "", gifts: [{ name: "Rosa", emoji: "🌹", count: 1 }], coins: 0, tierCoins: 0, lvl: 0, demo: true }); }
   setInterval(function () {
     var now = performance.now();
@@ -554,6 +580,9 @@
   function handle(msg) {
     var d = msg.data || {};
     if (msg.event === "gift") onGift(d);
+    else if (msg.event === "member") onJoin(d);
+    else if (msg.event === "follow") onFollow(d);
+    else if (msg.event === "social" && String(d.displayType || "").toLowerCase().indexOf("follow") > -1) onFollow(d);
   }
 
   // ---- TikFinity ----
@@ -606,6 +635,8 @@
     else if (k === "4") onGift(Object.assign(botGift(null, "v1"), { giftName: "Galáxia", diamondCount: 1000 }), true);
     else if (k === "5") onGift(Object.assign({}, pick(BOTS), { giftName: "Rose", giftId: 5655, giftType: 1, repeatEnd: true, repeatCount: 10, diamondCount: 1 }), true);
     else if (k === "6") for (var i = 0; i < 15; i++) onGift(botGift(), true);
+    else if (k === "7") onJoin(pick(BOTS));
+    else if (k === "8") { var bb = pick(BOTS); fSeen.delete(String(bb.uniqueId)); onFollow(bb, true); }
     else if (k === "0") demoCard();
   }
   document.querySelectorAll("[data-test]").forEach(function (b) { b.addEventListener("click", function () { audioInit(); test(b.getAttribute("data-test")); }); });
@@ -613,7 +644,9 @@
   var bots = { on: false, t: 0 };
   function botTick() {
     if (!bots.on) return;
-    if (Q.length < 3) onGift(botGift(), true);
+    var rr2 = Math.random();
+    if (rr2 < .25) onJoin(pick(BOTS)); else if (rr2 < .33) { var fb = pick(BOTS); fSeen.delete(String(fb.uniqueId)); onFollow(fb, true); }
+    else if (Q.length < 3) onGift(botGift(), true);
     bots.t = setTimeout(botTick, 2500 + Math.random() * 3000);
   }
   function setBots(on) {
@@ -643,7 +676,7 @@
     if (!$("entry").hidden) return;
     var k = e.key.toLowerCase(); audioInit();
     if (k === "s") togglePanel(); else if (k === "escape") togglePanel(false); else if (k === "b") setBots(!bots.on);
-    else if (["0", "1", "2", "3", "4", "5", "6"].indexOf(k) > -1) test(k);
+    else if (["0", "1", "2", "3", "4", "5", "6", "7", "8"].indexOf(k) > -1) test(k);
   });
   var LOG = [];
   function logEvent(src, type, summary) {
@@ -728,6 +761,12 @@
       base.diamondCount = body.diamondCount || get(body, ["giftDetails", "diamondCount"]) || get(body, ["gift", "diamondCount"]);
       logEvent("EU", "gift", who + " " + (base.giftName || base.giftId || "?") + " x" + base.repeatCount + (base.repeatEnd ? " (fim)" : ""));
       onGift(base);
+    } else if (type.indexOf("member") > -1 || type.indexOf("join") > -1) {
+      logEvent("EU", "entrou", who); onJoin(base);
+    } else if (type.indexOf("follow") > -1 || type.indexOf("social") > -1) {
+      var label = String(body.displayType || get(body, ["common", "displayText", "key"]) || "").toLowerCase();
+      if (type.indexOf("follow") === -1 && label.indexOf("follow") === -1) { logEvent("EU", "social", who + " " + label); return; }
+      logEvent("EU", "follow", who); onFollow(base);
     } else if (type) logEvent("EU", type, who);
   }
   var decoder = null;
