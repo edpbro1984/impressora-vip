@@ -163,7 +163,7 @@
     });
     p.then(function (im) { if (!im) AV.delete(url); });
     AV.set(url, p);
-    if (AV.size > 80) AV.delete(AV.keys().next().value);
+    if (AV.size > 30) AV.delete(AV.keys().next().value);
     return p;
   }
 
@@ -494,8 +494,8 @@
       await anim(envEl, [
         { transform: "translate(0,0) scale(.88) rotate(0deg)" },
         { transform: "translate(0,-40px) scale(1.05) rotate(" + (-spin * .04) + "deg)", offset: .22 },
-        { transform: "translate(" + dx * .6 + "px,-220px) scale(3.1) rotate(" + spin * .7 + "deg)", opacity: 1, offset: .78 },
-        { transform: "translate(" + dx + "px,-300px) scale(4.6) rotate(" + spin + "deg)", opacity: 0 }
+        { transform: "translate(" + dx * .6 + "px,-220px) scale(1.9) rotate(" + spin * .7 + "deg)", opacity: 1, offset: .78 },
+        { transform: "translate(" + dx + "px,-300px) scale(2.4) rotate(" + spin + "deg)", opacity: 0 }
       ], 820 / S, "cubic-bezier(.55,0,.85,.55)");
     } catch (e) { console.warn("Erro na máquina", e); }
     resetEnv(); hdr.classList.remove("working");
@@ -532,11 +532,15 @@
   // RANKING
   // =====================================================================
   var RANK = new Map(), rkT = 0, rkRows = Array.prototype.slice.call(document.querySelectorAll(".rk"));
+  var rkSaveT = 0;
+  try { var rs = JSON.parse(localStorage.getItem("ivRank") || "null"); if (rs && Date.now() - rs.t < 6 * 3600000) rs.r.forEach(function (e) { RANK.set(e[0], e[1]); }); } catch (e) {}
+  setTimeout(function () { if (RANK.size) renderRank(); }, 0);
   function addRank(uid, nick, pic, coins) {
     if (!uid || !coins) return;
     var r = RANK.get(uid) || { nick: nick, pic: pic, coins: 0 }; r.coins += coins; r.nick = nick || r.nick; r.pic = pic || r.pic; RANK.set(uid, r);
     if (RANK.size > 600) { var arr = Array.from(RANK.entries()).sort(function (a, b) { return a[1].coins - b[1].coins; }); for (var i = 0; i < 100; i++) RANK.delete(arr[i][0]); }
     if (!rkT) rkT = setTimeout(renderRank, 400);
+    if (!rkSaveT) rkSaveT = setTimeout(function () { rkSaveT = 0; try { var top = Array.from(RANK.entries()).sort(function (a, b) { return b[1].coins - a[1].coins; }).slice(0, 50); localStorage.setItem("ivRank", JSON.stringify({ t: Date.now(), r: top })); } catch (e) {} }, 3000);
   }
   var rkShown = ["", "", ""];
   function renderRank() {
@@ -849,7 +853,10 @@
   }
   function wakeUI() { document.body.classList.remove("ui-idle"); clearTimeout(idleT); idleT = setTimeout(function () { if (started && !$("panel").classList.contains("is-open")) document.body.classList.add("ui-idle"); }, 4000); }
   document.addEventListener("pointerdown", function () { audioInit(); if (started) goFull(); wakeUI(); }, { passive: true });
-  function closeEntry() { $("entry").hidden = true; document.body.classList.remove("is-entry"); started = true; goFull(); wakeUI(); }
+  var wl = null;
+  function keepAwake() { try { if (navigator.wakeLock && !wl && document.visibilityState === "visible") navigator.wakeLock.request("screen").then(function (l) { wl = l; l.addEventListener("release", function () { wl = null; }); }).catch(function () {}); } catch (e) {} }
+  document.addEventListener("visibilitychange", function () { if (started && document.visibilityState === "visible") keepAwake(); });
+  function closeEntry() { keepAwake(); $("entry").hidden = true; document.body.classList.remove("is-entry"); started = true; goFull(); wakeUI(); }
   function openEntry() {
     togglePanel(false); $("entry").hidden = false; document.body.classList.add("is-entry");
     $("euUser").value = eu.user; if (eu.key) $("euKey").value = eu.key;
